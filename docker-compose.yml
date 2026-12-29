@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: technician-management-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: technician
+      POSTGRES_PASSWORD: technician_dev
+      POSTGRES_DB: technician_management
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

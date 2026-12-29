@@ -1,0 +1,75 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum RepairStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Technician {
+  id             Int                     @id @default(autoincrement())
+  name           String
+  availability   AvailabilityStatus      @default(AVAILABLE)
+  skills         TechnicianSkill[]
+  serviceAreas   TechnicianServiceArea[]
+  repairRequests RepairRequest[]
+  createdAt      DateTime                @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model Skill {
+  id          Int               @id @default(autoincrement())
+  name        String            @unique
+  technicians TechnicianSkill[]
+}
+
+model TechnicianSkill {
+  technician   Technician @relation(fields: [technicianId], references: [id])
+  technicianId Int
+  skill        Skill      @relation(fields: [skillId], references: [id])
+  skillId      Int
+
+  @@id([technicianId, skillId])
+}
+
+model ServiceArea {
+  id             Int                     @id @default(autoincrement())
+  name           String                  @unique
+  technicians    TechnicianServiceArea[]
+  repairRequests RepairRequest[]
+}
+
+model TechnicianServiceArea {
+  technician    Technician  @relation(fields: [technicianId], references: [id])
+  technicianId  Int
+  serviceArea   ServiceArea @relation(fields: [serviceAreaId], references: [id])
+  serviceAreaId Int
+
+  @@id([technicianId, serviceAreaId])
+}
+
+model RepairRequest {
+  id            Int                @id @default(autoincrement())
+  customerName  String
+  description   String
+  repairType    String
+  serviceArea   ServiceArea        @relation(fields: [serviceAreaId], references: [id])
+  serviceAreaId Int
+  status        RepairStatus       @default(PENDING)
+  technician    Technician?        @relation(fields: [technicianId], references: [id])
+  technicianId  Int?
+  reportedAt    DateTime           @default(now())
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
