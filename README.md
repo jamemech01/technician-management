@@ -51,7 +51,6 @@ curl -X POST http://localhost:3000/repair-requests \
 | COMPLETED, CANCELLED | เปลี่ยนไม่ได้ |
 
 ## ER Diagram
-
 ```mermaid
 erDiagram
     Technician ||--o{ TechnicianSkill : has
@@ -60,8 +59,43 @@ erDiagram
     ServiceArea ||--o{ TechnicianServiceArea : covered_by
     ServiceArea ||--o{ RepairRequest : location_of
     Technician |o--o{ RepairRequest : handles
-```
 
+    Technician {
+        int id PK
+        string name
+        enum availability
+        datetime createdAt
+        datetime updatedAt
+    }
+    Skill {
+        int id PK
+        string name UK
+    }
+    TechnicianSkill {
+        int technicianId PK, FK
+        int skillId PK, FK
+    }
+    ServiceArea {
+        int id PK
+        string name UK
+    }
+    TechnicianServiceArea {
+        int technicianId PK, FK
+        int serviceAreaId PK, FK
+    }
+    RepairRequest {
+        int id PK
+        string customerName
+        string description
+        string repairType
+        int serviceAreaId FK
+        enum status
+        int technicianId FK "nullable"
+        datetime reportedAt
+        datetime createdAt
+        datetime updatedAt
+    }
+```
 
 ## Sample Data
 
